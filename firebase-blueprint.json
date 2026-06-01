@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "Taiwanese National Health Insurance patient registration details and FHIR records",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier (UUID)"
+        },
+        "nationalId": {
+          "type": "string",
+          "description": "Taiwan ID number (A123456789)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Patient's full name"
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "Patient birthdate (YYYY-MM-DD)"
+        },
+        "gender": {
+          "type": "string",
+          "description": "Gender"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number"
+        },
+        "address": {
+          "type": "string",
+          "description": "Residential address"
+        },
+        "insuranceCardNumber": {
+          "type": "string",
+          "description": "Taiwan NHI Card number (12 digits)"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp in MS"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp in MS"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["ocr_scan", "manual"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "admitted", "consulting", "completed"]
+        },
+        "consultNotes": {
+          "type": "string"
+        },
+        "prescription": {
+          "type": "string"
+        },
+        "digitalSignature": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "nationalId",
+        "name",
+        "birthDate",
+        "gender",
+        "insuranceCardNumber",
+        "createdAt",
+        "updatedAt",
+        "source"
+      ]
+    }
+  },
+  "firestore": {
+    "/patients/{patientId}": {
+      "schema": "Patient",
+      "description": "A collection containing patient telemetry and medical details"
+    }
+  }
+}

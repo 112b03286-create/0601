@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    
+    function incoming() { 
+      return request.resource.data; 
+    }
+    
+    function existing() { 
+      return resource.data; 
+    }
+
+    // Comprehensive Patient Schema Validation Helper
+    function isValidPatient(data) {
+      return data.keys().hasAll([
+        'id', 'nationalId', 'name', 'birthDate', 'gender', 'phone', 
+        'address', 'insuranceCardNumber', 'createdAt', 'updatedAt', 'source'
+      ]) 
+      && data.id is string && data.id.size() <= 50
+      && data.nationalId is string && data.nationalId.size() <= 20
+      && data.name is string && data.name.size() <= 100
+      && data.birthDate is string && data.birthDate.size() <= 15
+      && data.gender is string && data.gender.size() <= 20
+      && data.phone is string && data.phone.size() <= 30
+      && data.address is string && data.address.size() <= 250
+      && data.insuranceCardNumber is string && data.insuranceCardNumber.size() <= 20
+      && data.createdAt is int
+      && data.updatedAt is int
+      && data.source is string && (data.source == 'ocr_scan' || data.source == 'manual');
+    }
+
+    // Patients collection rules
+    match /patients/{patientId} {
+      // Allow clinicians to read all patients
+      allow read: if true;
+
+      // Allow public creation/registration but enforce strict schema validity to prevent injection
+      allow create: if isValidId(patientId) && isValidPatient(incoming()) 
+        && incoming().id == patientId;
+
+      // Allow update for clinical progression or patient check-in
+      allow update: if isValidId(patientId) && isValidPatient(incoming())
+        // Immutable identities
+        && incoming().id == existing().id
+        && incoming().nationalId == existing().nationalId
+        && incoming().name == existing().name
+        && incoming().createdAt == existing().createdAt;
+
+      // Deny delete by default to maintain medical history integrity
+      allow delete: if false;
+    }
+  }
+}

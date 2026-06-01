@@ -1,0 +1,11 @@
+{
+  "name": "CareBridge FHIR Telehealth",
+  "description": "台灣健保卡 OCR 掃描註冊、遠距醫療與 FHIR 整合系統",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
